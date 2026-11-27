@@ -1,0 +1,524 @@
+import { useEffect, useState } from "react";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "firebase/firestore";
+import { auth, db } from "./firebase";
+
+const EMAIL = "lucasbarrios081@gmail.com";
+const SERVICES = [
+  [
+    "Sitios responsivos",
+    "Páginas que se ven bien en celular, tablet y computadora, con HTML, CSS, SCSS y Bootstrap.",
+  ],
+  [
+    "Aplicaciones con React",
+    "Interfaces dinámicas y reutilizables, conectadas a datos en tiempo real.",
+  ],
+  [
+    "Backend con Spring Boot",
+    "APIs en Java con base de datos MySQL, listas para crecer.",
+  ],
+  [
+    "Gestión de datos",
+    "Firebase y MySQL para guardar, ordenar y mantener la información.",
+  ],
+];
+const TECH = [
+  "Java",
+  "JavaScript",
+  "HTML5",
+  "CSS3",
+  "Spring Boot",
+  "React.js",
+  "Bootstrap",
+  "SCSS",
+  "Git",
+  "GitHub",
+  "MySQL",
+  "Firebase",
+];
+const GRADIENTS = [
+  "#12803f,#4ade80",
+  "#047857,#2dd4bf",
+  "#166534,#a3e635",
+  "#0f766e,#34d399",
+];
+const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : null);
+
+function Login({ onDone }) {
+  <form id="admin" className="panel open" onSubmit={submit}></form>;
+  const [email, setEmail] = useState("");
+  const [pass, setPass] = useState("");
+  const [err, setErr] = useState("");
+  async function submit(e) {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      onDone();
+    } catch {
+      setErr("Email o contraseña incorrectos");
+    }
+  }
+  return (
+    <form className="panel open" onSubmit={submit}>
+      <h3>Ingresar como administrador</h3>
+      <div className="row" style={{ marginTop: "1rem" }}>
+        <label>
+          Email
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        <label>
+          Contraseña
+          <input
+            type="password"
+            required
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+          />
+        </label>
+      </div>
+      <p style={{ margin: "1rem 0 0" }}>
+        <button className="primary" type="submit">
+          Ingresar
+        </button>
+        <span className="status" role="alert">
+          {err}
+        </span>
+      </p>
+    </form>
+  );
+}
+
+const EMPTY = { title: "", desc: "", tags: "", demo: "", repo: "" };
+
+function resizeImage(file, maxSize = 900, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+function ProjectForm() {
+  const [f, setF] = useState(EMPTY);
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+    try {
+      let image = "";
+      if (file) image = await resizeImage(file);
+      await addDoc(collection(db, "projects"), {
+        title: f.title.trim(),
+        desc: f.desc.trim(),
+        tags: f.tags
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        demo: f.demo.trim(),
+        repo: f.repo.trim(),
+        image,
+        createdAt: serverTimestamp(),
+      });
+      setF(EMPTY);
+      setFile(null);
+      setMsg("Publicado");
+    } catch (err) {
+      setMsg("Error: " + err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="panel" onSubmit={submit}>
+      <h3>Agregar proyecto</h3>
+      <div className="row" style={{ marginTop: "1rem" }}>
+        <label>
+          Título
+          <input
+            required
+            maxLength={40}
+            value={f.title}
+            onChange={set("title")}
+          />
+        </label>
+        <label>
+          Tecnologías (separadas por coma)
+          <input
+            value={f.tags}
+            onChange={set("tags")}
+            placeholder="React, Firebase"
+          />
+        </label>
+        <label className="full">
+          Descripción
+          <textarea
+            rows={2}
+            required
+            maxLength={140}
+            value={f.desc}
+            onChange={set("desc")}
+          />
+        </label>
+        <label>
+          Link al demo
+          <input
+            value={f.demo}
+            onChange={set("demo")}
+            placeholder="https://…"
+          />
+        </label>
+        <label>
+          Link al repositorio
+          <input
+            value={f.repo}
+            onChange={set("repo")}
+            placeholder="https://github.com/…"
+          />
+        </label>
+        <label className="full">
+          Imagen (opcional)
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setFile(e.target.files[0] || null)}
+          />
+        </label>
+      </div>
+      <p style={{ margin: "1rem 0 0" }}>
+        <button className="primary" type="submit" disabled={busy}>
+          {busy ? "Publicando…" : "Publicar proyecto"}
+        </button>
+        <span className="status" role="status">
+          {msg}
+        </span>
+      </p>
+    </form>
+  );
+}
+
+function ProjectCard({ p, admin }) {
+  const demo = safeUrl(p.demo);
+  const repo = safeUrl(p.repo);
+  const bg = `linear-gradient(135deg,${GRADIENTS[p.title.length % GRADIENTS.length]})`;
+  return (
+    <article className="card">
+      <div className="thumb" style={{ background: bg }}>
+        {p.image ? (
+          <img src={p.image} alt={p.title} />
+        ) : (
+          p.title.charAt(0).toUpperCase()
+        )}
+      </div>
+      <div className="body">
+        <h3>{p.title}</h3>
+        <p>{p.desc}</p>
+        <div className="tags">
+          {(p.tags || []).map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+        <div className="links">
+          {demo && (
+            <a href={demo} target="_blank" rel="noopener noreferrer">
+              Ver demo
+            </a>
+          )}
+          {repo && (
+            <a href={repo} target="_blank" rel="noopener noreferrer">
+              Código
+            </a>
+          )}
+          {admin && (
+            <button
+              className="del"
+              type="button"
+              onClick={() => deleteDoc(doc(db, "projects", p.id))}
+            >
+              Eliminar
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function App() {
+  const [projects, setProjects] = useState([]);
+  const [user, setUser] = useState(null);
+  const [showLogin, setShowLogin] = useState(false);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  useEffect(() => {
+    document.body.classList.toggle("admin", !!user);
+  }, [user]);
+  useEffect(() => {
+    const q = query(collection(db, "projects"), orderBy("createdAt", "desc"));
+    return onSnapshot(q, (s) =>
+      setProjects(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    );
+  }, []);
+  useEffect(() => {
+    const check = () => {
+      const open = window.location.hash === "#admin";
+      setShowLogin(open);
+      if (open)
+        setTimeout(
+          () =>
+            document
+              .getElementById("admin")
+              ?.scrollIntoView({ behavior: "smooth" }),
+          150,
+        );
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, []);
+
+  const toggleTheme = () => {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+  };
+
+  return (
+    <>
+      <div className="wrap">
+        <nav>
+          <div className="logo">LB</div>
+          <span className="mail">{EMAIL}</span>
+          <ul>
+            <li>
+              <a href="#inicio">Inicio</a>
+            </li>
+            <li>
+              <a href="#servicios">Servicios</a>
+            </li>
+            <li>
+              <a href="#proyectos">Proyectos</a>
+            </li>
+            <li>
+              <a href="#trayectoria">Trayectoria</a>
+            </li>
+            <li>
+              <a href="#contacto">Contacto</a>
+            </li>
+          </ul>
+          <button type="button" onClick={toggleTheme}>
+            Tema
+          </button>
+          {user && (
+            <button type="button" onClick={() => signOut(auth)}>
+              Salir del admin
+            </button>
+          )}
+          <a className="btn primary" href="#contacto">
+            Contratame
+          </a>
+        </nav>
+      </div>
+
+      <header className="hero" id="inicio">
+        <div className="wrap">
+          <div>
+            <small>Soy Lucas Barrios</small>
+            <h1>Desarrollador web con Java y React.</h1>
+            <p>
+              Técnico Superior en Desarrollo de Software. Convierto ideas en
+              sitios y aplicaciones claras, rápidas y fáciles de mantener.
+            </p>
+            <div className="acts">
+              <a className="btn" href="/CV-Lucas-Barrios.pdf" download>
+                Descargar CV
+              </a>
+              <a
+                className="btn soc"
+                href="https://www.linkedin.com/in/lucas-barrios-bbab13240"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                in
+              </a>
+              <a
+                className="btn soc"
+                href="https://github.com/LucasBarrios064"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+              >
+                GH
+              </a>
+            </div>
+          </div>
+          <div className="photo">
+            <img src="/foto.jpg" alt="Lucas Barrios" />
+          </div>
+        </div>
+      </header>
+
+      <div className="wrap stats">
+        <div>
+          <b>3</b>
+          <span>años de formación técnica</span>
+        </div>
+        <div>
+          <b>12</b>
+          <span>tecnologías que manejo</span>
+        </div>
+        <div>
+          <b>1</b>
+          <span>proyecto para un cliente real</span>
+        </div>
+        <div>
+          <b>2</b>
+          <span>idiomas: español e inglés</span>
+        </div>
+      </div>
+
+      <section className="alt" id="servicios">
+        <div className="wrap">
+          <div className="head">
+            <h2>Qué puedo hacer por vos</h2>
+            <p>
+              Del diseño a la base de datos: me ocupo de que el producto
+              funcione bien de punta a punta.
+            </p>
+          </div>
+          <div className="svc">
+            {SERVICES.map(([t, d], i) => (
+              <div
+                key={t}
+                className={i === active ? "on" : ""}
+                onMouseEnter={() => setActive(i)}
+              >
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="proyectos">
+        <div className="wrap">
+          <div className="head">
+            <h2>Mis proyectos</h2>
+            <p>Una selección de lo que construí.</p>
+          </div>
+          {showLogin && !user && (
+            <Login
+              onDone={() => {
+                setShowLogin(false);
+                history.replaceState(null, "", window.location.pathname);
+              }}
+            />
+          )}
+          {user && <ProjectForm />}
+          <div className="grid">
+            {projects.length === 0 && (
+              <p className="empty">Todavía no hay proyectos cargados.</p>
+            )}
+            {projects.map((p) => (
+              <ProjectCard key={p.id} p={p} admin={!!user} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="alt" id="trayectoria">
+        <div className="wrap two">
+          <div>
+            <h2>Experiencia</h2>
+            <div className="item">
+              <i>Ene 2023 – Feb 2024</i>
+              <b>Soporte técnico y gestión de datos</b>
+              <span>
+                Área de Cardiología · descarga y gestión de información de
+                equipos médicos, bases de datos y soporte a usuarios
+              </span>
+            </div>
+          </div>
+          <div>
+            <h2>Educación</h2>
+            <div className="item">
+              <i>2023 – 2025</i>
+              <b>Técnico Superior en Desarrollo de Software</b>
+              <span>Instituto Superior de Formación Técnica N.º 195</span>
+            </div>
+            <div className="item">
+              <i>2020</i>
+              <b>Desarrollo Web, JavaScript y React</b>
+              <span>Coderhouse</span>
+            </div>
+            <div className="item">
+              <i>Egreso 2020</i>
+              <b>Bachiller en Ciencias Naturales</b>
+              <span>Instituto de Vanguardia</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="wrap">
+          <div className="head">
+            <h2>Tecnologías</h2>
+          </div>
+          <div className="tiles">
+            {TECH.map((t) => (
+              <div key={t}>{t}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto">
+        <div className="wrap">
+          <div className="cta">
+            <h2>¿Armamos algo juntos?</h2>
+            <p>Estoy buscando mi primera posición como desarrollador junior.</p>
+            <a className="btn" href={`mailto:${EMAIL}`}>
+              Escribime un mail
+            </a>
+          </div>
+        </div>
+      </section>
+      <footer>© 2026 Lucas Barrios · Zárate, Buenos Aires</footer>
+    </>
+  );
+}
