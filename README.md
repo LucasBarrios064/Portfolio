@@ -55,4 +55,4 @@ index.html
 ## Autor
 
 **Lucas Barrios**: Técnico Superior en Desarrollo de Software
-[GitHub](https://github.com/LucasBarrios064) · [LinkedIn](https://www.linkedin.com/in/TU-USUARIO) · lucasbarrios081@gmail.com
+[GitHub](https://github.com/LucasBarrios064) · [LinkedIn](https://www.linkedin.com/in/lucas-barrios-bbab13240/) · [Portfolio](https://portfolio-lucas-barrios.vercel.app) · lucasbarrios081@gmail.com
