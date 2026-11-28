@@ -561,7 +561,7 @@ export default function App() {
           </div>
         </div>
       </section>
-      <footer>© 2026 Lucas Barrios · Zárate, Buenos Aires</footer>
+      <footer>© 2026 Lucas Barrios · Zárate, Buenos Aires · Hecho con React y Firebase</footer>
     </>
   );
 }
