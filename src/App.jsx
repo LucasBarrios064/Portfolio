@@ -32,6 +32,7 @@ import {
   SiBootstrap,
   SiSass,
   SiGit,
+  SiThymeleaf
 } from "react-icons/si";
 
 const EMAIL = "lucasbarrios081@gmail.com";
@@ -80,6 +81,7 @@ const ICONS = {
   JS: SiJavascript,
   HTML: FaHtml5,
   CSS: FaCss3Alt,
+  Thymeleaf: SiThymeleaf,
 };
 const ICONS_LC = Object.fromEntries(
   Object.entries(ICONS).map(([k, v]) => [k.toLowerCase(), v]),
