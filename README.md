@@ -32,7 +32,6 @@ Visitante o administrador → React (navegador) → Firebase Authentication  (¿
 - La página lee la colección `projects` de Firestore con una escucha en tiempo real (`onSnapshot`).
 - Cuando inicio sesión, aparecen el formulario de alta y los botones de eliminar.
 - Las **reglas de seguridad de Firestore** son las que garantizan que solo mi usuario pueda escribir. Mostrar u ocultar botones en pantalla es solo apariencia.
-- El acceso al login está en la dirección `/#admin`, que no está enlazada en la página.
 
 ### Decisión técnica: imágenes sin Storage
 
