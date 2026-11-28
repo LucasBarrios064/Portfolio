@@ -39,3 +39,6 @@
 
 ## 4. Publicar
 Subí el repo a GitHub y conectalo con Vercel o Netlify (agregá las variables `VITE_FIREBASE_*` en su panel).
+
+
+## #admin para entrar 

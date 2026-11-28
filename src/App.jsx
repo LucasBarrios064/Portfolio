@@ -17,37 +17,30 @@ import {
 import { auth, db } from "./firebase";
 
 const EMAIL = "lucasbarrios081@gmail.com";
+const LINKEDIN = "https://www.linkedin.com/in/lucas-barrios-bbab13240";
+const GITHUB = "https://github.com/LucasBarrios064";
+
 const SERVICES = [
   [
-    "Sitios responsivos",
-    "Páginas que se ven bien en celular, tablet y computadora, con HTML, CSS, SCSS y Bootstrap.",
+    "Aplicaciones en Java",
+    "Programación orientada a objetos, lógica de negocio y código ordenado y mantenible.",
+  ],
+  ["APIs con Spring Boot", "Servicios REST conectados a bases de datos MySQL."],
+  [
+    "Bases de datos",
+    "Diseño de tablas, consultas SQL y gestión de datos con MySQL y Firebase.",
   ],
   [
-    "Aplicaciones con React",
-    "Interfaces dinámicas y reutilizables, conectadas a datos en tiempo real.",
-  ],
-  [
-    "Backend con Spring Boot",
-    "APIs en Java con base de datos MySQL, listas para crecer.",
-  ],
-  [
-    "Gestión de datos",
-    "Firebase y MySQL para guardar, ordenar y mantener la información.",
+    "Interfaces con React",
+    "Frontends claros y responsivos que consumen tus APIs.",
   ],
 ];
 const TECH = [
-  "Java",
-  "JavaScript",
-  "HTML5",
-  "CSS3",
-  "Spring Boot",
-  "React.js",
-  "Bootstrap",
-  "SCSS",
-  "Git",
-  "GitHub",
-  "MySQL",
-  "Firebase",
+  ["Lenguajes", ["Java", "JavaScript"]],
+  ["Backend", ["Spring Boot"]],
+  ["Bases de datos", ["MySQL", "Firebase"]],
+  ["Frontend", ["React.js", "HTML5", "CSS3", "Bootstrap", "SCSS"]],
+  ["Herramientas", ["Git", "GitHub", "Metodologías ágiles"]],
 ];
 const GRADIENTS = [
   "#12803f,#4ade80",
@@ -57,8 +50,25 @@ const GRADIENTS = [
 ];
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : null);
 
+function resizeImage(file, maxSize = 900, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
 function Login({ onDone }) {
-  <form id="admin" className="panel open" onSubmit={submit}></form>;
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [err, setErr] = useState("");
@@ -72,7 +82,7 @@ function Login({ onDone }) {
     }
   }
   return (
-    <form className="panel open" onSubmit={submit}>
+    <form id="admin" className="panel open" onSubmit={submit}>
       <h3>Ingresar como administrador</h3>
       <div className="row" style={{ marginTop: "1rem" }}>
         <label>
@@ -108,23 +118,6 @@ function Login({ onDone }) {
 
 const EMPTY = { title: "", desc: "", tags: "", demo: "", repo: "" };
 
-function resizeImage(file, maxSize = 900, quality = 0.75) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", quality));
-    };
-    img.onerror = reject;
-    img.src = url;
-  });
-}
 function ProjectForm() {
   const [f, setF] = useState(EMPTY);
   const [file, setFile] = useState(null);
@@ -179,7 +172,7 @@ function ProjectForm() {
           <input
             value={f.tags}
             onChange={set("tags")}
-            placeholder="React, Firebase"
+            placeholder="Java, Spring Boot, MySQL"
           />
         </label>
         <label className="full">
@@ -193,7 +186,7 @@ function ProjectForm() {
           />
         </label>
         <label>
-          Link al demo
+          Link al demo (opcional)
           <input
             value={f.demo}
             onChange={set("demo")}
@@ -251,14 +244,14 @@ function ProjectCard({ p, admin }) {
           ))}
         </div>
         <div className="links">
-          {demo && (
-            <a href={demo} target="_blank" rel="noopener noreferrer">
-              Ver demo
-            </a>
-          )}
           {repo && (
             <a href={repo} target="_blank" rel="noopener noreferrer">
               Código
+            </a>
+          )}
+          {demo && (
+            <a href={demo} target="_blank" rel="noopener noreferrer">
+              Ver demo
             </a>
           )}
           {admin && (
@@ -356,10 +349,11 @@ export default function App() {
         <div className="wrap">
           <div>
             <small>Soy Lucas Barrios</small>
-            <h1>Desarrollador web con Java y React.</h1>
+            <h1>Desarrollador de software con Java y Spring Boot.</h1>
             <p>
-              Técnico Superior en Desarrollo de Software. Convierto ideas en
-              sitios y aplicaciones claras, rápidas y fáciles de mantener.
+              Técnico Superior en Desarrollo de Software. Diseño y programo
+              aplicaciones y APIs: lógica, bases de datos e interfaces, de punta
+              a punta.
             </p>
             <div className="acts">
               <a className="btn" href="/CV-Lucas-Barrios.pdf" download>
@@ -367,7 +361,7 @@ export default function App() {
               </a>
               <a
                 className="btn soc"
-                href="https://www.linkedin.com/in/lucas-barrios-bbab13240"
+                href={LINKEDIN}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
@@ -376,7 +370,7 @@ export default function App() {
               </a>
               <a
                 className="btn soc"
-                href="https://github.com/LucasBarrios064"
+                href={GITHUB}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
@@ -415,7 +409,7 @@ export default function App() {
           <div className="head">
             <h2>Qué puedo hacer por vos</h2>
             <p>
-              Del diseño a la base de datos: me ocupo de que el producto
+              Del código a la base de datos: me ocupo de que el software
               funcione bien de punta a punta.
             </p>
           </div>
@@ -460,7 +454,27 @@ export default function App() {
         </div>
       </section>
 
-      <section className="alt" id="trayectoria">
+      <section className="alt">
+        <div className="wrap">
+          <div className="head">
+            <h2>Tecnologías</h2>
+          </div>
+          <div className="stackgrid">
+            {TECH.map(([grupo, items]) => (
+              <div key={grupo} className="item">
+                <b>{grupo}</b>
+                <div className="tags" style={{ marginTop: ".6rem" }}>
+                  {items.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="trayectoria">
         <div className="wrap two">
           <div>
             <h2>Experiencia</h2>
@@ -494,24 +508,14 @@ export default function App() {
         </div>
       </section>
 
-      <section>
-        <div className="wrap">
-          <div className="head">
-            <h2>Tecnologías</h2>
-          </div>
-          <div className="tiles">
-            {TECH.map((t) => (
-              <div key={t}>{t}</div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section id="contacto">
         <div className="wrap">
           <div className="cta">
             <h2>¿Armamos algo juntos?</h2>
-            <p>Estoy buscando mi primera posición como desarrollador junior.</p>
+            <p>
+              Estoy buscando mi primera posición como desarrollador de software
+              junior.
+            </p>
             <a className="btn" href={`mailto:${EMAIL}`}>
               Escribime un mail
             </a>
