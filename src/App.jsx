@@ -15,6 +15,24 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { auth, db } from "./firebase";
+import {
+  FaGithub,
+  FaLinkedinIn,
+  FaJava,
+  FaHtml5,
+  FaCss3Alt,
+  FaArrowsRotate,
+} from "react-icons/fa6";
+import {
+  SiJavascript,
+  SiSpringboot,
+  SiMysql,
+  SiFirebase,
+  SiReact,
+  SiBootstrap,
+  SiSass,
+  SiGit,
+} from "react-icons/si";
 
 const EMAIL = "lucasbarrios081@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/lucas-barrios-bbab13240";
@@ -42,6 +60,30 @@ const TECH = [
   ["Frontend", ["React.js", "HTML5", "CSS3", "Bootstrap", "SCSS"]],
   ["Herramientas", ["Git", "GitHub", "Metodologías ágiles"]],
 ];
+const ICONS = {
+  Java: FaJava,
+  JavaScript: SiJavascript,
+  "Spring Boot": SiSpringboot,
+  MySQL: SiMysql,
+  Firebase: SiFirebase,
+  "React.js": SiReact,
+  HTML5: FaHtml5,
+  CSS3: FaCss3Alt,
+  Bootstrap: SiBootstrap,
+  SCSS: SiSass,
+  Git: SiGit,
+  GitHub: FaGithub,
+  "Metodologías ágiles": FaArrowsRotate,
+  Spring: SiSpringboot,
+  Springboot: SiSpringboot,
+  React: SiReact,
+  JS: SiJavascript,
+  HTML: FaHtml5,
+  CSS: FaCss3Alt,
+};
+const ICONS_LC = Object.fromEntries(
+  Object.entries(ICONS).map(([k, v]) => [k.toLowerCase(), v]),
+);
 const GRADIENTS = [
   "#12803f,#4ade80",
   "#047857,#2dd4bf",
@@ -49,6 +91,16 @@ const GRADIENTS = [
   "#0f766e,#34d399",
 ];
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : null);
+
+function Tag({ name }) {
+  const Icon = ICONS_LC[name.trim().toLowerCase()];
+  return (
+    <span>
+      {Icon && <Icon aria-hidden="true" />}
+      {name}
+    </span>
+  );
+}
 
 function resizeImage(file, maxSize = 900, quality = 0.75) {
   return new Promise((resolve, reject) => {
@@ -240,7 +292,7 @@ function ProjectCard({ p, admin }) {
         <p>{p.desc}</p>
         <div className="tags">
           {(p.tags || []).map((t) => (
-            <span key={t}>{t}</span>
+            <Tag key={t} name={t} />
           ))}
         </div>
         <div className="links">
@@ -310,46 +362,50 @@ export default function App() {
 
   return (
     <>
-      <div className="wrap">
-        <nav>
-          <div className="logo">LB</div>
-          <span className="mail">{EMAIL}</span>
-          <ul>
-            <li>
-              <a href="#inicio">Inicio</a>
-            </li>
-            <li>
-              <a href="#servicios">Servicios</a>
-            </li>
-            <li>
-              <a href="#proyectos">Proyectos</a>
-            </li>
-            <li>
-              <a href="#trayectoria">Trayectoria</a>
-            </li>
-            <li>
-              <a href="#contacto">Contacto</a>
-            </li>
-          </ul>
-          <button type="button" onClick={toggleTheme}>
-            Tema
-          </button>
-          {user && (
-            <button type="button" onClick={() => signOut(auth)}>
-              Salir del admin
+      <div className="site-nav">
+        <div className="wrap">
+          <nav>
+            <div className="logo">
+              <span>{"<\/>"}</span>
+            </div>
+            <span className="mail">{EMAIL}</span>
+            <ul>
+              <li>
+                <a href="#inicio">Inicio</a>
+              </li>
+              <li>
+                <a href="#servicios">Servicios</a>
+              </li>
+              <li>
+                <a href="#proyectos">Proyectos</a>
+              </li>
+              <li>
+                <a href="#trayectoria">Trayectoria</a>
+              </li>
+              <li>
+                <a href="#contacto">Contacto</a>
+              </li>
+            </ul>
+            <button type="button" onClick={toggleTheme}>
+              Tema
             </button>
-          )}
-          <a className="btn primary" href="#contacto">
-            Contratame
-          </a>
-        </nav>
+            {user && (
+              <button type="button" onClick={() => signOut(auth)}>
+                Salir del admin
+              </button>
+            )}
+            <a className="btn primary" href="#contacto">
+              Contratame
+            </a>
+          </nav>
+        </div>
       </div>
 
       <header className="hero" id="inicio">
         <div className="wrap">
           <div>
             <small>Soy Lucas Barrios</small>
-            <h1>Desarrollador de software con Java y Spring Boot.</h1>
+            <h1>Desarrollador de software.</h1>
             <p>
               Técnico Superior en Desarrollo de Software. Diseño y programo
               aplicaciones y APIs: lógica, bases de datos e interfaces, de punta
@@ -366,7 +422,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
               >
-                in
+                <FaLinkedinIn />
               </a>
               <a
                 className="btn soc"
@@ -375,7 +431,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 aria-label="GitHub"
               >
-                GH
+                <FaGithub />
               </a>
             </div>
           </div>
@@ -384,25 +440,6 @@ export default function App() {
           </div>
         </div>
       </header>
-
-      <div className="wrap stats">
-        <div>
-          <b>3</b>
-          <span>años de formación técnica</span>
-        </div>
-        <div>
-          <b>12</b>
-          <span>tecnologías que manejo</span>
-        </div>
-        <div>
-          <b>1</b>
-          <span>proyecto para un cliente real</span>
-        </div>
-        <div>
-          <b>2</b>
-          <span>idiomas: español e inglés</span>
-        </div>
-      </div>
 
       <section className="alt" id="servicios">
         <div className="wrap">
@@ -465,7 +502,7 @@ export default function App() {
                 <b>{grupo}</b>
                 <div className="tags" style={{ marginTop: ".6rem" }}>
                   {items.map((t) => (
-                    <span key={t}>{t}</span>
+                    <Tag key={t} name={t} />
                   ))}
                 </div>
               </div>
