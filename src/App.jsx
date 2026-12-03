@@ -22,6 +22,7 @@ import {
   FaHtml5,
   FaCss3Alt,
   FaArrowsRotate,
+  FaDatabase
 } from "react-icons/fa6";
 import {
   SiJavascript,
@@ -32,7 +33,8 @@ import {
   SiBootstrap,
   SiSass,
   SiGit,
-  SiThymeleaf
+  SiThymeleaf,
+  SiVite,
 } from "react-icons/si";
 
 const EMAIL = "lucasbarrios081@gmail.com";
@@ -82,22 +84,18 @@ const ICONS = {
   HTML: FaHtml5,
   CSS: FaCss3Alt,
   Thymeleaf: SiThymeleaf,
+  Vite: SiVite,
+  localStorage: FaDatabase,
 };
 const ICONS_LC = Object.fromEntries(
   Object.entries(ICONS).map(([k, v]) => [k.toLowerCase(), v]),
 );
-const GRADIENTS = [
-  "#12803f,#4ade80",
-  "#047857,#2dd4bf",
-  "#166534,#a3e635",
-  "#0f766e,#34d399",
-];
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : null);
 
 function Tag({ name }) {
   const Icon = ICONS_LC[name.trim().toLowerCase()];
   return (
-    <span>
+    <span className="t">
       {Icon && <Icon aria-hidden="true" />}
       {name}
     </span>
@@ -276,50 +274,86 @@ function ProjectForm() {
   );
 }
 
-function ProjectCard({ p, admin }) {
+function ProjectCard({ p, admin, side, open, onToggle }) {
   const demo = safeUrl(p.demo);
   const repo = safeUrl(p.repo);
-  const bg = `linear-gradient(135deg,${GRADIENTS[p.title.length % GRADIENTS.length]})`;
+  const initial = p.title.charAt(0).toUpperCase();
+  const onCardClick = (e) => {
+    if (e.target.closest("a, button")) return;
+    onToggle();
+  };
   return (
-    <article className="card">
-      <div className="thumb" style={{ background: bg }}>
-        {p.image ? (
-          <img src={p.image} alt={p.title} />
-        ) : (
-          p.title.charAt(0).toUpperCase()
-        )}
-      </div>
-      <div className="body">
-        <h3>{p.title}</h3>
-        <p>{p.desc}</p>
-        <div className="tags">
-          {(p.tags || []).map((t) => (
-            <Tag key={t} name={t} />
-          ))}
+    <div className={`cell ${side}${open ? " open" : ""}`}>
+      <article className="proj" onClick={onCardClick}>
+        <button
+          type="button"
+          className="toggle"
+          aria-expanded={open}
+          aria-label={`${open ? "Cerrar" : "Ver más de"} ${p.title}`}
+          onClick={onToggle}
+        >
+          +
+        </button>
+        <div className="pa">
+          <div className="ph">
+            {p.image ? (
+              <img src={p.image} alt={p.title} />
+            ) : (
+              <span className="ini" aria-hidden="true">
+                {initial}
+              </span>
+            )}
+          </div>
+          <h3 className="h">{p.title}</h3>
+          <p>{p.desc}</p>
+          <div>
+            {(p.tags || []).map((t) => (
+              <Tag key={t} name={t} />
+            ))}
+          </div>
+          <div className="links">
+            {repo && (
+              <a
+                className="b b1"
+                href={repo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Código
+              </a>
+            )}
+            {demo && (
+              <a
+                className="b b2"
+                href={demo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver demo
+              </a>
+            )}
+            {admin && (
+              <button
+                className="del"
+                type="button"
+                onClick={() => deleteDoc(doc(db, "projects", p.id))}
+              >
+                Eliminar
+              </button>
+            )}
+          </div>
         </div>
-        <div className="links">
-          {repo && (
-            <a href={repo} target="_blank" rel="noopener noreferrer">
-              Código
-            </a>
-          )}
-          {demo && (
-            <a href={demo} target="_blank" rel="noopener noreferrer">
-              Ver demo
-            </a>
-          )}
-          {admin && (
-            <button
-              className="del"
-              type="button"
-              onClick={() => deleteDoc(doc(db, "projects", p.id))}
-            >
-              Eliminar
-            </button>
-          )}
+        <div className="pb" aria-hidden="true">
+          <div className="big">
+            {p.image ? (
+              <img src={p.image} alt="" />
+            ) : (
+              <span className="ini">{initial}</span>
+            )}
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </div>
   );
 }
 
@@ -327,7 +361,9 @@ export default function App() {
   const [projects, setProjects] = useState([]);
   const [user, setUser] = useState(null);
   const [showLogin, setShowLogin] = useState(false);
+  const [openId, setOpenId] = useState(null);
   const [active, setActive] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
@@ -338,6 +374,17 @@ export default function App() {
     return onSnapshot(q, (s) =>
       setProjects(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
     );
+  }, []);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && setOpenId(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
     const check = () => {
@@ -357,18 +404,13 @@ export default function App() {
     return () => window.removeEventListener("hashchange", check);
   }, []);
 
-  const toggleTheme = () => {
-    const r = document.documentElement;
-    r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
-  };
-
   return (
     <>
-      <div className="site-nav">
-        <div className="wrap">
+      <div className={`site-nav${scrolled ? " scrolled" : ""}`}>
+        <div className="w">
           <nav>
             <div className="logo">
-              <span>{"<\/>"}</span>
+              <span>{"LB"}</span>
             </div>
             <span className="mail">{EMAIL}</span>
             <ul>
@@ -376,10 +418,10 @@ export default function App() {
                 <a href="#inicio">Inicio</a>
               </li>
               <li>
-                <a href="#servicios">Servicios</a>
+                <a href="#proyectos">Proyectos</a>
               </li>
               <li>
-                <a href="#proyectos">Proyectos</a>
+                <a href="#servicios">Servicios</a>
               </li>
               <li>
                 <a href="#trayectoria">Trayectoria</a>
@@ -388,15 +430,16 @@ export default function App() {
                 <a href="#contacto">Contacto</a>
               </li>
             </ul>
-            <button type="button" onClick={toggleTheme}>
-              Tema
-            </button>
             {user && (
-              <button type="button" onClick={() => signOut(auth)}>
+              <button
+                className="b-light"
+                type="button"
+                onClick={() => signOut(auth)}
+              >
                 Salir del admin
               </button>
             )}
-            <a className="btn primary" href="#contacto">
+            <a className="b b-lilac" href="#contacto">
               Contratame
             </a>
           </nav>
@@ -404,21 +447,33 @@ export default function App() {
       </div>
 
       <header className="hero" id="inicio">
-        <div className="wrap">
+        <img className="globe" src="/mundo.svg" alt="" aria-hidden="true" />
+        <div className="w">
           <div>
-            <small>Soy Lucas Barrios</small>
-            <h1>Desarrollador de software.</h1>
-            <p>
+            <p className="where">Zárate, Buenos Aires</p>
+            <h1 className="h">
+              Lucas
+              <br />
+              Barrios
+            </h1>
+            <p className="h role">
+              Desarrollador
+              <br />
+              de Software
+            </p>
+            <p className="lead">
               Técnico Superior en Desarrollo de Software. Diseño y programo
-              aplicaciones y APIs: lógica, bases de datos e interfaces, de punta
-              a punta.
+              aplicaciones y APIs desde la base de datos hasta la interfaz de usuario.
             </p>
             <div className="acts">
-              <a className="btn" href="/CV-Lucas-Barrios.pdf" download>
+              <a className="b b-lilac" href="#proyectos">
+                Ver proyectos
+              </a>
+              <a className="b b-solid" href="/CV-Lucas-Barrios.pdf" download>
                 Descargar CV
               </a>
               <a
-                className="btn soc"
+                className="b b-ghost soc"
                 href={LINKEDIN}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -427,7 +482,7 @@ export default function App() {
                 <FaLinkedinIn />
               </a>
               <a
-                className="btn soc"
+                className="b b-ghost soc"
                 href={GITHUB}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -442,37 +497,33 @@ export default function App() {
           </div>
         </div>
       </header>
-
-      <section className="alt" id="servicios">
-        <div className="wrap">
-          <div className="head">
-            <h2>Qué puedo hacer por vos</h2>
-            <p>
-              Del código a la base de datos: me ocupo de que el software
-              funcione bien de punta a punta.
-            </p>
-          </div>
+      <section id="servicios">
+        <div className="w">
+          <h2 className="h">Qué puedo hacer por vos</h2>
+          <h3 className="sub">
+            Desde la idea hasta la aplicación funcionando: lógica, datos e interfaz en un solo lugar.
+          </h3>
           <div className="svc">
             {SERVICES.map(([t, d], i) => (
               <div
                 key={t}
                 className={i === active ? "on" : ""}
                 onMouseEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
               >
-                <h3>{t}</h3>
+                <h3 className="h">{t}</h3>
                 <p>{d}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      <section id="proyectos">
-        <div className="wrap">
-          <div className="head">
-            <h2>Mis proyectos</h2>
-            <p>Una selección de lo que construí.</p>
-          </div>
+      <section id="proyectos" className="alt">
+        <div className="w">
+          <h2 className="h">Proyectos</h2>
+          <h3 className="sub">
+            Proyectos que realicé durante mi formación y experiencia profesional. Cada uno cuenta con su link a GitHub y demo para probarlos.
+          </h3>
           {showLogin && !user && (
             <Login
               onDone={() => {
@@ -482,27 +533,34 @@ export default function App() {
             />
           )}
           {user && <ProjectForm />}
-          <div className="grid">
-            {projects.length === 0 && (
-              <p className="empty">Todavía no hay proyectos cargados.</p>
-            )}
-            {projects.map((p) => (
-              <ProjectCard key={p.id} p={p} admin={!!user} />
+          {projects.length === 0 && (
+            <p className="empty">Todavía no hay proyectos cargados.</p>
+          )}
+          <div className="g">
+            {projects.map((p, i) => (
+              <ProjectCard
+                key={p.id}
+                p={p}
+                admin={!!user}
+                side={i % 2 === 0 ? "left" : "right"}
+                open={openId === p.id}
+                onToggle={() => setOpenId(openId === p.id ? null : p.id)}
+              />
             ))}
           </div>
         </div>
       </section>
-
-      <section className="alt">
-        <div className="wrap">
-          <div className="head">
-            <h2>Tecnologías</h2>
-          </div>
+      <section>
+        <div className="w">
+          <h2 className="h">Tecnologías</h2>
+          <h3 className="sub">
+            Con lo que trabajo, y lo que sigo aprendiendo.
+          </h3>
           <div className="stackgrid">
             {TECH.map(([grupo, items]) => (
-              <div key={grupo} className="item">
+              <div key={grupo} className="box">
                 <b>{grupo}</b>
-                <div className="tags" style={{ marginTop: ".6rem" }}>
+                <div>
                   {items.map((t) => (
                     <Tag key={t} name={t} />
                   ))}
@@ -513,11 +571,11 @@ export default function App() {
         </div>
       </section>
 
-      <section id="trayectoria">
-        <div className="wrap two">
+      <section className="alt" id="trayectoria">
+        <div className="w two">
           <div>
-            <h2>Experiencia</h2>
-            <div className="item">
+            <h2 className="h">Experiencia</h2>
+            <div className="box item">
               <i>Ene 2023 – Feb 2024</i>
               <b>Soporte técnico y gestión de datos</b>
               <span>
@@ -527,18 +585,18 @@ export default function App() {
             </div>
           </div>
           <div>
-            <h2>Educación</h2>
-            <div className="item">
+            <h2 className="h">Educación</h2>
+            <div className="box item">
               <i>2023 – 2025</i>
               <b>Técnico Superior en Desarrollo de Software</b>
               <span>Instituto Superior de Formación Técnica N.º 195</span>
             </div>
-            <div className="item">
+            <div className="box item">
               <i>2020</i>
               <b>Desarrollo Web, JavaScript y React</b>
               <span>Coderhouse</span>
             </div>
-            <div className="item">
+            <div className="box item">
               <i>Egreso 2020</i>
               <b>Bachiller en Ciencias Naturales</b>
               <span>Instituto de Vanguardia</span>
@@ -547,21 +605,43 @@ export default function App() {
         </div>
       </section>
 
-      <section id="contacto">
-        <div className="wrap">
-          <div className="cta">
-            <h2>¿Armamos algo juntos?</h2>
-            <p>
-              Estoy buscando mi primera posición como desarrollador de software
-              junior.
-            </p>
-            <a className="btn" href={`mailto:${EMAIL}`}>
-              Escribime un mail
-            </a>
+      <footer id="contacto" className="foot">
+        <div className="w">
+          <div className="foot-in">
+            <div>
+              <h2 className="h">¿Hablamos?</h2>
+              <p>
+                Estoy buscando mi primera posición como desarrollador junior. Si tenés un proyecto o una vacante, escribime.
+              </p>
+            </div>
+            <div className="foot-links">
+              <a
+                className="b b-light"
+                href={GITHUB}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+              <a
+                className="b b-light"
+                href={LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+              <a className="b b-lilac" href={`mailto:${EMAIL}`}>
+                {EMAIL}
+              </a>
+            </div>
           </div>
+          <p className="copy">
+            © 2026 Lucas Barrios · Zárate, Buenos Aires · Hecho con React y
+            Firebase
+          </p>
         </div>
-      </section>
-      <footer>© 2026 Lucas Barrios · Zárate, Buenos Aires · Hecho con React y Firebase</footer>
+      </footer>
     </>
   );
 }
