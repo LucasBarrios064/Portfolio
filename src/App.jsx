@@ -22,7 +22,10 @@ import {
   FaHtml5,
   FaCss3Alt,
   FaArrowsRotate,
-  FaDatabase
+  FaDatabase,
+  FaRegEnvelope,
+  FaRegCopy,
+  FaCheck,
 } from "react-icons/fa6";
 import {
   SiJavascript,
@@ -357,6 +360,67 @@ function ProjectCard({ p, admin, side, open, onToggle }) {
   );
 }
 
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+  return (
+    <div className="mailbox">
+      <FaRegEnvelope aria-hidden="true" />
+      <span>{EMAIL}</span>
+      <button
+        type="button"
+        className="copy-btn"
+        onClick={copy}
+        aria-label={copied ? "Email copiado" : "Copiar email"}
+      >
+        {copied ? <FaCheck /> : <FaRegCopy />}
+      </button>
+    </div>
+  );
+}
+
+function ContactForm() {
+  const send = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const subject = `Contacto desde tu portfolio - ${f.get("nombre")}`;
+    const body = `${f.get("mensaje")}\n\n${f.get("nombre")} (${f.get("email")})`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+  return (
+    <form className="cform" onSubmit={send}>
+      <div className="row">
+        <input name="nombre" placeholder="Nombre" aria-label="Nombre" required />
+        <input
+          name="email"
+          type="email"
+          placeholder="Email"
+          aria-label="Email"
+          required
+        />
+      </div>
+      <textarea
+        name="mensaje"
+        rows="6"
+        placeholder="Mensaje"
+        aria-label="Mensaje"
+        required
+      />
+      <button className="b b-lilac" type="submit">
+        Enviar mensaje
+      </button>
+    </form>
+  );
+}
+
 export default function App() {
   const [projects, setProjects] = useState([]);
   const [user, setUser] = useState(null);
@@ -497,6 +561,7 @@ export default function App() {
           </div>
         </div>
       </header>
+
       <section id="servicios">
         <div className="w">
           <h2 className="h">Qué puedo hacer por vos</h2>
@@ -518,6 +583,7 @@ export default function App() {
           </div>
         </div>
       </section>
+
       <section id="proyectos" className="alt">
         <div className="w">
           <h2 className="h">Proyectos</h2>
@@ -550,6 +616,7 @@ export default function App() {
           </div>
         </div>
       </section>
+
       <section>
         <div className="w">
           <h2 className="h">Tecnologías</h2>
@@ -605,41 +672,67 @@ export default function App() {
         </div>
       </section>
 
-      <footer id="contacto" className="foot">
+      <section className="contact" id="contacto">
         <div className="w">
-          <div className="foot-in">
-            <div>
-              <h2 className="h">¿Hablamos?</h2>
-              <p>
-                Estoy buscando mi primera posición como desarrollador junior. Si tenés un proyecto o una vacante, escribime.
-              </p>
+          <div>
+            <p className="eyebrow">Contacto</p>
+            <h2 className="h">¿Hablamos?</h2>
+            <p className="cint">
+              Estoy buscando mi primera posición como desarrollador junior. Si
+              tenés un proyecto o una vacante, escribime.
+            </p>
+            <CopyEmail />
+            <div className="crows">
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                <FaLinkedinIn aria-hidden="true" />
+                LinkedIn
+                <span className="arr" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+              <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+                <FaGithub aria-hidden="true" />
+                GitHub
+                <span className="arr" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
             </div>
-            <div className="foot-links">
-              <a
-                className="b b-light"
-                href={GITHUB}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+            <p className="loc">
+              <i aria-hidden="true" />
+              Zárate, Buenos Aires
+            </p>
+          </div>
+          <ContactForm />
+        </div>
+      </section>
+
+      <footer className="sitefoot">
+        <div className="w">
+          <div className="ftop">
+            <div>
+              <strong>Lucas Barrios</strong>
+              <small>Construido con React, Vite y Firebase</small>
+            </div>
+            <div className="flinks">
+              <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+                <FaGithub aria-hidden="true" />
                 GitHub
               </a>
-              <a
-                className="b b-light"
-                href={LINKEDIN}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                <FaLinkedinIn aria-hidden="true" />
                 LinkedIn
               </a>
-              <a className="b b-lilac" href={`mailto:${EMAIL}`}>
-                {EMAIL}
+              <a href={`mailto:${EMAIL}`}>
+                <FaRegEnvelope aria-hidden="true" />
+                Email
               </a>
             </div>
+            <a className="up" href="#inicio">
+              Volver arriba <span aria-hidden="true">↑</span>
+            </a>
           </div>
-          <p className="copy">
-            © 2026 Lucas Barrios · Zárate, Buenos Aires · Hecho con React y
-            Firebase
-          </p>
+          <p className="fcopy">© 2026 Lucas Barrios</p>
         </div>
       </footer>
     </>
