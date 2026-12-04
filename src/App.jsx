@@ -482,10 +482,10 @@ export default function App() {
                 <a href="#inicio">Inicio</a>
               </li>
               <li>
-                <a href="#proyectos">Proyectos</a>
+                <a href="#servicios">Servicios</a>
               </li>
               <li>
-                <a href="#servicios">Servicios</a>
+                <a href="#proyectos">Proyectos</a>
               </li>
               <li>
                 <a href="#trayectoria">Trayectoria</a>
